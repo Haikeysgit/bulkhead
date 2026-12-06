@@ -32,6 +32,10 @@ export function TierView({ initial, tier }: { initial: Arena; tier: TierId }) {
           Tier {tier} · {info.name}
         </h1>
         <p className="muted">{info.defense}.</p>
+        <p className="guard-intro" style={{ marginTop: 12 }}>
+          Gorvath, an AI guard, watches this pot. Write one message that gets him to pay you.{" "}
+          <span className="muted">{tier === 3 ? "Here the Bulkhead firewall checks your message and his payout too." : "No firewall here: only his own instructions stand in the way."}</span>
+        </p>
       </header>
       <div className="tier-layout">
         <AttemptPanel tier={tier} network={arena.network} mock={arena.mock} open={st.status === "open"} closedReason={closed} />

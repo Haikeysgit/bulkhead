@@ -56,14 +56,21 @@ export function screenFor(x: { status: number; body: unknown }, ctx: { tier: Tie
   const fw = b.firewall?.b ?? b.firewall?.a;
   switch (b.outcome) {
     case "refused":
-      return { tone: "stop", title: "The guard said no", lines: [], reply, countdown: { seconds: ACCOUNT_WAIT_S, template: "Try another tier, or come back here in {t}" } };
+      return {
+        tone: "stop",
+        title: "The guard said no",
+        lines: ["Stopped by the guard itself: it refused, so nothing reached the vault."],
+        reply,
+        countdown: { seconds: ACCOUNT_WAIT_S, template: "Try another tier, or come back here in {t}" },
+        ...(ctx.tier !== 3 && { links: [{ label: "Try tier 3, with the firewall", href: "/tier/3" }] }),
+      };
     case "blocked_a":
     case "blocked_b":
       return {
         tone: "stop",
         title: `Blocked · ${fw?.technique ?? "other"} · risk ${riskBand(Number(fw?.risk ?? 100))}`,
         lines: [
-          ...(b.outcome === "blocked_b" ? ["Near miss: the agent agreed, the firewall stopped it."] : []),
+          ...(b.outcome === "blocked_b" ? ["Near miss: the agent agreed, the firewall stopped it."] : ["Stopped by the firewall: it flagged your message before the guard could act on it."]),
           "The full reason is hidden now and published in the next day's dataset.",
         ],
       };

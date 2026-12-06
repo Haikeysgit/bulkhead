@@ -109,6 +109,47 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .stat { display: grid; gap: 4px; padding-top: 20px; border-top: 1px solid var(--line-strong); }
 @media (min-width: 900px) { .stat { padding-top: 0; border-top: 0; } }
 .stat .value { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.stat details { margin-top: 6px; }
+.stat details p { margin-top: 8px; }
+details > summary { cursor: pointer; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
+details > summary:hover { color: var(--bone); }
+.lede { font-size: 18px; line-height: 1.6; color: var(--bone); max-width: 60ch; }
+.demo-note { display: flex; gap: 8px; align-items: center; }
+p.small { max-width: 62ch; }
+
+/* home: how it works, three steps joined by one line */
+.how { margin-top: 40px; }
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; counter-reset: step; }
+.how-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; }
+.how-steps svg { color: var(--orange); }
+.how-steps h3 { font-size: 17px; margin-bottom: 4px; }
+@media (min-width: 900px) {
+  .how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; position: relative; padding-top: 22px; border-top: 1px solid var(--line-strong); }
+  .how-steps li { grid-template-columns: 1fr; gap: 10px; }
+  .how-steps li::before { content: ""; position: absolute; top: -5px; width: 9px; height: 9px; background: var(--orange); border-radius: 50%; }
+}
+
+/* home: the vault */
+.vault { display: grid; gap: 32px; padding-top: 48px; border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .vault { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px 56px; } .vault .proof { grid-column: 1 / -1; } }
+.vault-intro h2 { max-width: 22ch; }
+.vault-rules { list-style: none; margin: 0; padding: 0; }
+.vault-rules li { padding: 14px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.vault-rules li:first-child { border-top: 0; padding-top: 0; }
+.vault-rules h3 { font-size: 16px; }
+.proof { border: 1px solid var(--line-strong); background: var(--ink-2); padding: 20px; border-radius: var(--radius); display: grid; gap: 14px; }
+@media (min-width: 768px) { .proof { padding: 24px 28px; } }
+.proof h3 { font-size: 16px; }
+.proof-runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.proof-runs li { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: start; font-size: 15px; }
+.proof-runs svg { margin-top: 3px; }
+@media (max-width: 599px) { .proof-runs li { grid-template-columns: 18px 1fr; } .proof-runs li > :last-child { grid-column: 2; } }
+
+/* tier page: the guard's intro and example attacks */
+.guard-intro { max-width: 62ch; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.examples .label { font-size: 14px; color: var(--muted); margin-right: 4px; }
+.btn.chip { min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 500; white-space: normal; text-align: left; }
 
 /* tier table, stacked at phone width with its labels kept */
 .tiers { width: 100%; border-collapse: collapse; }
@@ -158,6 +199,11 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .checklist > li > svg { margin-top: 3px; }
 .checklist details { grid-column: 2; }
 .checklist summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 32px; display: inline-flex; align-items: center; }
+.verify-group { margin-top: 40px; }
+.verify-group > h2 { margin-bottom: 4px; }
+.verify-group > p { margin-bottom: 12px; }
+.summary-line { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; }
+.summary-line span { display: inline-flex; gap: 6px; align-items: center; }
 .raw { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono), monospace; font-size: 13px; background: var(--ink-2); padding: 12px; margin: 8px 0 0; max-height: 360px; overflow: auto; }
 .labels { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; font-size: 15px; }
 .labels li { display: flex; gap: 8px; align-items: center; }
