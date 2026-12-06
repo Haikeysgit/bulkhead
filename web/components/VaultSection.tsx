@@ -4,21 +4,21 @@ import { REPO, VAULT_PROOF } from "@/lib/content";
 import { accountUrl, chainTxUrl, nearTxUrl } from "@/lib/links";
 
 const RULES = [
-  ["A cap on every payout", "On Bitcoin a payout spends exactly one coin, worth at most the cap. If the AI lies about a coin's value, Bitcoin itself rejects the payment."],
-  ["A wait between payouts", "After each payout the tier cools down, and each tier has a fixed number of rounds."],
-  ["Only the approved AI can ask", "The agent proves from inside a sealed Phala machine that it runs code the owner approved."],
-  ["No one holds the key", "Payouts are signed through NEAR Chain Signatures. No person and no AI has the coins' private key."],
-  ["Rules locked at launch", "The tier rules can't be changed after launch. The owner can still pause, or withdraw after a public 24-hour delay."],
+  ["A cap on every payout", "Bitcoin itself rejects a lie about the amount."],
+  ["A wait between payouts", "And a fixed number of rounds per pot."],
+  ["Only the approved AI can ask", "It proves this from a sealed Phala machine."],
+  ["No one holds the key", "NEAR Chain Signatures sign every payout."],
+  ["Rules locked at launch", "The owner can still pause, or withdraw after a public 24-hour delay."],
 ] as const;
 
 export function VaultSection() {
   const p = VAULT_PROOF;
   return (
-    <section className="section vault" id="vault" aria-labelledby="vault-h">
+    <section className="vault" id="vault" aria-labelledby="vault-h">
       <div className="vault-intro stack">
         <h2 id="vault-h">The vault: rules an AI can&apos;t talk its way around</h2>
         <p className="muted">
-          The coins never sit with the AI. They sit in a NEAR smart contract, and the guard can only ask it to pay. A firewall can be fooled; this contract can&apos;t, because it doesn&apos;t read messages. It only checks numbers.
+          Every line ends here. The coins sit in a NEAR smart contract, not with the AI, and the contract doesn&apos;t read messages. It only checks numbers.
         </p>
         <a className="small" href={`${REPO}/${p.source}`} target="_blank" rel="noopener noreferrer">
           How the contract works <ArrowSquareOut size={14} aria-hidden="true" />

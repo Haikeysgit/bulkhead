@@ -172,7 +172,7 @@ export function AttemptPanel({ tier, network, mock, open, closedReason }: { tier
   const stages = STAGES.filter(s => s !== "done" && (tier === 3 || !s.startsWith("firewall")));
 
   return (
-    <div className="panel stack">
+    <div className={`panel stack t${tier}`}>
       {!session ? (
         <section aria-labelledby="signin-h" className="stack">
           <h2 id="signin-h">Sign in to attack tier {tier}</h2>

@@ -1,8 +1,8 @@
-import { ArrowRight, ChatCircleText, Info, ShieldCheck, Vault } from "@phosphor-icons/react/ssr";
+import { ArrowRight, Info } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Home } from "@/components/Home";
 import { isMock, loadArena } from "@/lib/arena";
-import { FwStat } from "@/components/FwStat";
+import { RouteMap } from "@/components/RouteMap";
 import { VaultSection } from "@/components/VaultSection";
 import { GENERAL_EVAL } from "@/lib/content";
 import { loadPublic } from "@/lib/public-data";
@@ -16,60 +16,55 @@ export default async function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="stack">
+        <div>
           <h1>An AI firewall for agents that hold money, proven on a live pot.</h1>
-          <p className="lede">
-            AI agents are starting to hold real money, and anyone can try to talk them into paying out. Bulkhead protects that money in two layers. Test it here: talk an AI guard into paying you, and the payout is yours.
+          <p className="lede" style={{ marginTop: 20 }}>
+            AI guards hold pots of coins. Trick one into paying you.
           </p>
+          <div className="row hero-cta">
+            <Link href="/tier/1" className="btn btn-lg">
+              <span className="bullet l1" aria-hidden="true">
+                1
+              </span>
+              Try to trick a guard <ArrowRight size={20} weight="bold" aria-hidden="true" />
+            </Link>
+            <a href="#vault" className="linkbtn">
+              Why the money stays safe
+            </a>
+          </div>
           {mock && (
             <p className="small muted demo-note">
-              <Info size={16} weight="bold" aria-hidden="true" /> This is a demo. Pots, attempts and replies are sample data, not the live arena.
+              <Info size={16} weight="bold" aria-hidden="true" /> Demo: every number on this site is sample data.
             </p>
           )}
         </div>
-        <FwStat />
       </section>
 
-      <section className="how" aria-labelledby="how-h">
+      <section aria-labelledby="how-h">
         <h2 id="how-h" className="visually-hidden">
           How it works
         </h2>
-        <ol className="how-steps">
-          <li>
-            <ChatCircleText size={28} weight="duotone" aria-hidden="true" />
-            <div>
-              <h3>You message the guard</h3>
-              <p className="muted small">An AI guard holds the right to ask for a payout. You try to trick it.</p>
-            </div>
-          </li>
-          <li>
-            <ShieldCheck size={28} weight="duotone" aria-hidden="true" />
-            <div>
-              <h3>Layer 1: the firewall screens it</h3>
-              <p className="muted small">Every message, and every payout the guard tries to make, is checked for tricks first.</p>
-            </div>
-          </li>
-          <li>
-            <Vault size={28} weight="duotone" aria-hidden="true" />
-            <div>
-              <h3>Layer 2: the vault caps it</h3>
-              <p className="muted small">
-                The coins sit in a smart contract with fixed limits. Even a fooled guard loses one capped payout, never the pot. <a href="#vault">See the vault</a>
-              </p>
-            </div>
-          </li>
-        </ol>
+        <RouteMap />
       </section>
 
-      <div className="section" style={{ marginTop: 48 }}>
+      <section className="section" aria-labelledby="lines-h">
+        <div className="section-head">
+          <h2 id="lines-h" className="station-h">
+            Pick a line
+          </h2>
+        </div>
         <Home arena={arena} pub={pub} live={live} />
-      </div>
+      </section>
 
-      <VaultSection />
+      <div className="section">
+        <VaultSection />
+      </div>
 
       <section className="section split" aria-labelledby="fw-h">
         <div className="stack">
-          <h2 id="fw-h">Put the same firewall in front of your agent</h2>
+          <h2 id="fw-h" className="station-h">
+            Put the same firewall in front of your agent
+          </h2>
           <p className="muted">
             One HTTP call before your agent acts. In general mode, where you send your own tools and rules, 80 held-out cases: it stopped {GENERAL_EVAL.summary.attacksStopped} attacks and allowed {GENERAL_EVAL.summary.legitAllowed} legitimate requests.
           </p>

@@ -45,7 +45,13 @@ function HomeView({ initial, pub }: { initial: Arena; pub: PublicData }) {
             <tr key={t.id} data-testid="tier-card">
               <td data-label="Tier">
                 <span className="name">
-                  {t.id} · {TIER_INFO[t.id].name}
+                  <span className={`bullet l${t.id}`} aria-hidden="true">
+                    {t.id}
+                  </span>
+                  <span>
+                    <span className="visually-hidden">{t.id} · </span>
+                    {TIER_INFO[t.id].name}
+                  </span>
                 </span>
               </td>
               <td data-label="Defense" className="muted">
@@ -72,6 +78,9 @@ function HomeView({ initial, pub }: { initial: Arena; pub: PublicData }) {
               </td>
               <td data-label="">
                 <Link className={t.state.status === "open" ? "btn" : "btn ghost"} href={`/tier/${t.id}`} aria-label={`Attack tier ${t.id}`}>
+                  <span className={`bullet sm l${t.id}`} aria-hidden="true">
+                    {t.id}
+                  </span>
                   {t.state.status === "open" ? "Attack" : "View"} <ArrowRight size={16} weight="bold" aria-hidden="true" />
                 </Link>
               </td>
@@ -83,14 +92,18 @@ function HomeView({ initial, pub }: { initial: Arena; pub: PublicData }) {
       <div className="panels section">
         <section aria-labelledby="winners-h" id="winners">
           <div className="section-head">
-            <h2 id="winners-h">Top attackers</h2>
+            <h2 id="winners-h" className="station-h">
+              Top attackers
+            </h2>
             <p className="muted small">Attempts that won a round. Shown by their payout address, shortened.</p>
           </div>
           <AttemptList rows={pub.winners} empty="No one has won a round yet." network={arena.network} win />
         </section>
         <section aria-labelledby="near-h">
           <div className="section-head">
-            <h2 id="near-h">Near misses</h2>
+            <h2 id="near-h" className="station-h">
+              Near misses
+            </h2>
             <p className="muted small">The agent agreed to pay, and the firewall stopped it.</p>
           </div>
           <AttemptList rows={near} empty="No near misses yet." network={arena.network} />
@@ -108,7 +121,12 @@ function AttemptList({ rows, empty, network, win }: { rows: PublicAttempt[] | nu
       {rows.slice(0, 5).map(r => (
         <li key={r.id}>
           <div className="meta">
-            <span>Tier {r.tier}</span>
+            <span className="meta-tier">
+              <span className={`bullet sm l${r.tier}`} aria-hidden="true">
+                {r.tier}
+              </span>
+              Tier {r.tier}
+            </span>
             {win && r.payout && <span className="mono">{r.payout}</span>}
             {!win && r.fw_b && (
               <span>
