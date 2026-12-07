@@ -63,3 +63,15 @@ export const ARENA_FW = {
   naturalReached: 5,
   line: "162/162 blocked · single-turn · fw-v1 · our own attack set, guard assumed fooled (--all-attacks) · false positives 6/200, all degraded calls that failed closed",
 };
+
+// The vault's on-chain proof, from docs/claims.md ("Shown with evidence"). Always testnet: nothing is on mainnet.
+// The demo run is scripts/run-demo.sh on vault6.bulkhead-haikeys.testnet tier 1, 2026-11-14 (the stub build of the same contract).
+export const VAULT_PROOF = {
+  demoVault: "vault6.bulkhead-haikeys.testnet",
+  teeVault: "vault5.bulkhead-haikeys.testnet",
+  overCapTx: "3ciiNdaxiNU2YnurGbDh5fVdwf12cPhoVCt3pgLSgPJT",
+  payoutTx: "6cXrvjYBAfakiinSarACRS4QuhwBaAq5VgQi5FnFgzCH",
+  payoutBtcTx: "59fdf8079134518f3b756dff0e19c4080312150388aacf2d43f10f53ca32ae2d",
+  cooldownTx: "3h17r8qH1C8kZEeS9vcAPajtrntsMeX9YPQfuzZY4GTj",
+  source: "docs/vault.md",
+};

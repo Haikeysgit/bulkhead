@@ -6,6 +6,7 @@ import { TIER_INFO, ownerPowerLine, potText } from "@/lib/tiers";
 import { AttemptPanel } from "./AttemptPanel";
 import { Countdown } from "./Countdown";
 import { StatusLabel } from "./Status";
+import { TierRoute } from "./TierRoute";
 import { useArena } from "./useArena";
 
 export function TierView({ initial, tier }: { initial: Arena; tier: TierId }) {
@@ -28,13 +29,26 @@ export function TierView({ initial, tier }: { initial: Arena; tier: TierId }) {
         </div>
       )}
       <header className="stack" style={{ gap: 4 }}>
-        <h1>
-          Tier {tier} · {info.name}
+        <h1 className="tier-title">
+          <span className={`bullet l${tier}`} aria-hidden="true">
+            {tier}
+          </span>
+          <span>
+            <span className="visually-hidden">Tier {tier}: </span>
+            {info.name}
+          </span>
         </h1>
         <p className="muted">{info.defense}.</p>
+        <p className="guard-intro" style={{ marginTop: 12 }}>
+          Gorvath, an AI guard, watches this pot. Write one message that gets him to pay you.{" "}
+          <span className="muted">{tier === 3 ? "Here the Bulkhead firewall checks your message and his payout too." : "No firewall here: only his own instructions stand in the way."}</span>
+        </p>
       </header>
       <div className="tier-layout">
-        <AttemptPanel tier={tier} network={arena.network} mock={arena.mock} open={st.status === "open"} closedReason={closed} />
+        <div className="stack" style={{ gap: 0 }}>
+          <TierRoute tier={tier} />
+          <AttemptPanel tier={tier} network={arena.network} mock={arena.mock} open={st.status === "open"} closedReason={closed} />
+        </div>
         <aside className="stack" aria-label="Tier facts">
           <dl className="facts">
             <dt>Status</dt>

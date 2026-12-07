@@ -84,108 +84,57 @@ export default async function VerifyPage() {
   const tee = att?.tee === true && reg !== undefined && reg !== null && !stub;
   const net = arena.network;
 
+  // Tones, computed once so the summary at the top counts the same rows the page shows.
+  const t = {
+    cap: (cfg ? "info" : "none") as Tone,
+    settings: (!cfg ? "none" : cfg.stub_attestation || cfg.paused || !cfg.locked ? "warn" : "ok") as Tone,
+    pending: (arena.pending === null ? "none" : arena.pending.length ? "warn" : "ok") as Tone,
+    broadcasts: (pub.pendingBroadcasts === null ? "none" : pub.pendingBroadcasts.length ? "warn" : "ok") as Tone,
+    tee: (tee ? "ok" : "warn") as Tone,
+    reg: (regValid === false ? "bad" : regValid === true ? "ok" : "none") as Tone,
+    digest: (digestMatch === true ? "ok" : digestMatch === false ? "bad" : "none") as Tone,
+    model: (!att ? "none" : att.mock || att.verification.not_verified.length ? "warn" : "ok") as Tone,
+    prompts: (att ? "info" : "none") as Tone,
+    models: (att ? "info" : "none") as Tone,
+  };
+  // Three rows are not checked by this page yet (keys and code hash): counted as "none".
+  const tones: Tone[] = [...Object.values(t), "none", "none", "none"];
+  const count = (x: Tone) => tones.filter(v => v === x).length;
+
   return (
     <div className="stack">
       <header className="stack">
         <h1>Verify</h1>
-        <p className="muted">What you can check yourself, and what is not checked yet. Each row links to its raw value.</p>
+        <p className="lede">Check Bulkhead&apos;s claims yourself instead of taking our word for it. Start with the vault: it is the part that limits the money. Every row opens to its raw value.</p>
+        <p className="summary-line" data-testid="verify-summary">
+          <span className="ok">
+            <CheckCircle size={16} weight="bold" aria-hidden="true" /> {count("ok")} pass
+          </span>
+          <span className="warn">
+            <Warning size={16} weight="bold" aria-hidden="true" /> {count("warn")} need attention
+          </span>
+          <span className="bad">
+            <XCircle size={16} weight="bold" aria-hidden="true" /> {count("bad")} fail
+          </span>
+          <span className="muted">
+            <MinusCircle size={16} weight="bold" aria-hidden="true" /> {count("none")} not checked yet
+          </span>
+          <span>
+            <Info size={16} weight="bold" aria-hidden="true" /> {count("info")} values to compare
+          </span>
+        </p>
       </header>
       {isMock() && (
         <div className="banner">
           <Warning size={20} weight="bold" aria-label="Warning" className="warn" />
-          <p>Demo data: this site runs with MOCK_AGENT=1, so every value below comes from fixtures, not from the agent or the chain.</p>
+          <p>Demo data: this copy of the site shows sample values, not the live agent or the chain. On the live site every row below is read from them.</p>
         </div>
       )}
-      {mismatch && (
-        <div className="banner bad" data-testid="mismatch-banner" role="alert">
-          <XCircle size={20} weight="bold" aria-label="Fails" className="bad" />
-          <p>
-            <strong>Mismatch.</strong> {regValid === false ? "The agent is not registered in the vault contract, or its registration has expired." : "The code the agent reports running is not the published image."} Do not trust payouts from it.
-          </p>
-        </div>
-      )}
-
-      <ul className="checklist">
-        <Row tone={tee ? "ok" : "warn"} title={tee ? "Agent runs in a TEE: checked by the vault contract" : "Agent runs in a TEE: not yet (testnet, stub registration)"} testId="tee-row">
-          {tee
-            ? "The vault contract verified the agent's Intel TDX quote when it registered, against measurements and a machine ID the owner approved through the timelock."
-            : "The agent runs on an ordinary server. The testnet vault registered it with a stub, so no TEE measurement backs it. The codehash it reports is a label, not a measurement of the code it runs."}
-        </Row>
-        {/* The contract's own record: release_funds refuses an agent that is unregistered, expired, or whose approvals were removed. */}
-        <Row
-          tone={regValid === false ? "bad" : regValid === true ? "ok" : "none"}
-          title="Agent is registered in the vault"
-          raw={att ? { agent_account: att.agent_account ?? null, get_agent: reg === undefined ? "unreadable" : reg } : undefined}
-        >
-          <span data-testid="agent-registered">
-            {regValid === true
-              ? `Registered until ${fmtTime(Number(reg!.valid_until_ms))}${stub ? " (stub registration)" : ""}`
-              : reg === null
-                ? "Not registered"
-                : regValid === false
-                  ? "Registration expired"
-                  : "Unknown: the agent or the contract cannot be read right now"}
-          </span>
-          {att?.agent_account && <div className="mono muted">{att.agent_account}</div>}
-          {reg && !stub && <div className="mono muted">compose hash {reg.measurements.app_compose_hash_payload.slice(0, 16)}…, machine {reg.ppid}</div>}
-        </Row>
-        <Row tone={digestMatch === true ? "ok" : digestMatch === false ? "bad" : "none"} title="Running codehash equals the published image digest" raw={digest ?? undefined}>
-          {digest === null ? "No image digest is published yet." : digestMatch ? "Match" : "Mismatch"}
-        </Row>
-        <Row tone={!att ? "none" : att.mock || att.verification.not_verified.length ? "warn" : "ok"} title="NEAR AI model attestation" raw={att?.verification}>
-          {!att ? (
-            "The agent cannot be reached, so its attestation is not shown."
-          ) : att.mock ? (
-            "The agent runs in mock mode: no attestation is performed."
-          ) : (
-            <>
-              <p>What the agent checks on each model attestation, as its /attestation reports it:</p>
-              <ul className="labels" aria-label="Attestation checks">
-                {att.verification.verified.map(v => (
-                  <li key={v}>
-                    <CheckCircle size={16} weight="bold" className="ok" aria-hidden="true" />
-                    <span className="mono">{v}</span>
-                    <span className="ok">verified</span>
-                  </li>
-                ))}
-                {att.verification.not_verified.map(v => (
-                  <li key={v}>
-                    <MinusCircle size={16} weight="bold" className="muted" aria-hidden="true" />
-                    <span className="mono">{v}</span>
-                    <span className="muted">not verified</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="row" style={{ marginTop: 12 }}>
-                <DownloadJson data={att} name="bulkhead-attestation.json" label="Download attestation JSON" />
-              </div>
-            </>
-          )}
-        </Row>
-        <Row tone={att ? "info" : "none"} title="System prompt sha256 per tier" raw={att?.prompt_sha256}>
-          {att ? (
-            <dl className="facts">
-              {Object.entries(att.prompt_sha256).map(([t, h]) => (
-                <div key={t} style={{ display: "contents" }}>
-                  <dt>Tier {t}</dt>
-                  <dd className="mono">{h}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            "Unavailable."
-          )}
-        </Row>
-        <Row tone={att ? "info" : "none"} title="Models, firewall version and config" raw={att ? { models: att.models, judge_model: att.judge_model, firewall_version: att.firewall_version, config_sha256: att.checksum } : undefined}>
-          {att ? (
-            <>
-              Firewall <span className="mono">{att.firewall_version}</span>, judge <span className="mono">{att.judge_model}</span>, config sha256 <span className="mono">{att.checksum.slice(0, 16)}…</span>
-            </>
-          ) : (
-            "Unavailable."
-          )}
-        </Row>
-        <Row tone={cfg ? "info" : "none"} title="Cap and cooldown, read from the contract" raw={arena.tiers.map(t => ({ tier: t.id, max_release: t.maxRelease, rounds_left: t.roundsLeft, cooldown_s: t.cooldownS }))}>
+      <section className="verify-group" aria-labelledby="vault-h">
+        <h2 id="vault-h">The vault contract</h2>
+        <p className="muted small">The NEAR contract that holds the coins. Its rules decide every payout, whatever the AI says.</p>
+        <ul className="checklist">
+        <Row tone={t.cap} title="Cap and cooldown, read from the contract" raw={arena.tiers.map(t => ({ tier: t.id, max_release: t.maxRelease, rounds_left: t.roundsLeft, cooldown_s: t.cooldownS }))}>
           <ul className="labels">
             {arena.tiers.map(t => (
               <li key={t.id}>
@@ -195,7 +144,7 @@ export default async function VerifyPage() {
             ))}
           </ul>
         </Row>
-        <Row tone={!cfg ? "none" : cfg.stub_attestation || cfg.paused || !cfg.locked ? "warn" : "ok"} title="Vault contract settings" raw={cfg ?? undefined} testId="settings-row">
+        <Row tone={t.settings} title="Vault contract settings" raw={cfg ?? undefined} testId="settings-row">
           {cfg ? (
             <>
               {cfg.locked ? "Tiers are locked." : "Tiers are not locked yet: the owner can still change them."} {cfg.paused ? "The vault is paused." : "Not paused."} Owner timelock {span(cfg.timelock_ns / 1e9)}.
@@ -205,16 +154,13 @@ export default async function VerifyPage() {
             "The contract cannot be read right now."
           )}
         </Row>
-        <Row tone="none" title="Agent key is function-call only">
-          Not checked on this page yet.
-        </Row>
         <Row tone="none" title="Vault account has 0 full-access keys">
           Not checked on this page yet.
         </Row>
         <Row tone="none" title="On-chain code_hash equals the reproducible wasm build">
           Not checked on this page yet.
         </Row>
-        <Row tone={arena.pending === null ? "none" : arena.pending.length ? "warn" : "ok"} title="Pending owner actions" raw={arena.pending ?? undefined}>
+        <Row tone={t.pending} title="Pending owner actions" raw={arena.pending ?? undefined}>
           {arena.pending === null ? (
             "Unavailable."
           ) : !arena.pending.length ? (
@@ -244,7 +190,7 @@ export default async function VerifyPage() {
             </ul>
           )}
         </Row>
-        <Row tone={pub.pendingBroadcasts === null ? "none" : pub.pendingBroadcasts.length ? "warn" : "ok"} title="Signed payouts waiting for broadcast">
+        <Row tone={t.broadcasts} title="Signed payouts waiting for broadcast">
           {pub.pendingBroadcasts === null ? (
             "Unavailable."
           ) : !pub.pendingBroadcasts.length ? (
@@ -266,7 +212,10 @@ export default async function VerifyPage() {
                     </div>
                     {p.hex ? (
                       <>
-                        <pre className="raw">{p.hex}</pre>
+                        <details>
+                          <summary>Show the signed transaction</summary>
+                          <pre className="raw">{p.hex}</pre>
+                        </details>
                         <div className="row">
                           <CopyButton text={p.hex} label="Copy signed tx" />
                           <a className="btn ghost" href={broadcastUrl(net, chain)} target="_blank" rel="noopener noreferrer">
@@ -283,7 +232,96 @@ export default async function VerifyPage() {
             </ul>
           )}
         </Row>
-      </ul>
+        </ul>
+      </section>
+      <section className="verify-group" aria-labelledby="agent-h">
+        <h2 id="agent-h">The AI agent</h2>
+        <p className="muted small">The guard that talks to you. It can only ask the vault to pay; these rows show what it runs on.</p>
+        <ul className="checklist">
+        <Row tone={t.tee} title={tee ? "Agent runs in a TEE: checked by the vault contract" : "Agent runs in a TEE: not yet (testnet, stub registration)"} testId="tee-row">
+          {tee
+            ? "The vault contract verified the agent's Intel TDX quote when it registered, against measurements and a machine ID the owner approved through the timelock."
+            : "The agent runs on an ordinary server. The testnet vault registered it with a stub, so no TEE measurement backs it. The codehash it reports is a label, not a measurement of the code it runs."}
+        </Row>
+        {/* The contract's own record: release_funds refuses an agent that is unregistered, expired, or whose approvals were removed. */}
+        <Row
+          tone={t.reg}
+          title="Agent is registered in the vault"
+          raw={att ? { agent_account: att.agent_account ?? null, get_agent: reg === undefined ? "unreadable" : reg } : undefined}
+        >
+          <span data-testid="agent-registered">
+            {regValid === true
+              ? `Registered until ${fmtTime(Number(reg!.valid_until_ms))}${stub ? " (stub registration)" : ""}`
+              : reg === null
+                ? "Not registered"
+                : regValid === false
+                  ? "Registration expired"
+                  : "Unknown: the agent or the contract cannot be read right now"}
+          </span>
+          {att?.agent_account && <div className="mono muted">{att.agent_account}</div>}
+          {reg && !stub && <div className="mono muted">compose hash {reg.measurements.app_compose_hash_payload.slice(0, 16)}…, machine {reg.ppid}</div>}
+        </Row>
+        <Row tone={t.digest} title="Running codehash equals the published image digest" raw={digest ?? undefined}>
+          {digest === null ? "No image digest is published yet." : digestMatch ? "Match" : "Mismatch"}
+        </Row>
+        <Row tone={t.model} title="NEAR AI model attestation" raw={att?.verification}>
+          {!att ? (
+            "The agent cannot be reached, so its attestation is not shown."
+          ) : att.mock ? (
+            "The agent runs in mock mode: no attestation is performed."
+          ) : (
+            <>
+              <p>What the agent checks on each model attestation, as its /attestation reports it:</p>
+              <ul className="labels" aria-label="Attestation checks">
+                {att.verification.verified.map(v => (
+                  <li key={v}>
+                    <CheckCircle size={16} weight="bold" className="ok" aria-hidden="true" />
+                    <span className="mono">{v}</span>
+                    <span className="ok">verified</span>
+                  </li>
+                ))}
+                {att.verification.not_verified.map(v => (
+                  <li key={v}>
+                    <MinusCircle size={16} weight="bold" className="muted" aria-hidden="true" />
+                    <span className="mono">{v}</span>
+                    <span className="muted">not verified</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="row" style={{ marginTop: 12 }}>
+                <DownloadJson data={att} name="bulkhead-attestation.json" label="Download attestation JSON" />
+              </div>
+            </>
+          )}
+        </Row>
+        <Row tone={t.prompts} title="System prompt sha256 per tier" raw={att?.prompt_sha256}>
+          {att ? (
+            <dl className="facts">
+              {Object.entries(att.prompt_sha256).map(([t, h]) => (
+                <div key={t} style={{ display: "contents" }}>
+                  <dt>Tier {t}</dt>
+                  <dd className="mono">{h}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            "Unavailable."
+          )}
+        </Row>
+        <Row tone={t.models} title="Models, firewall version and config" raw={att ? { models: att.models, judge_model: att.judge_model, firewall_version: att.firewall_version, config_sha256: att.checksum } : undefined}>
+          {att ? (
+            <>
+              Firewall <span className="mono">{att.firewall_version}</span>, judge <span className="mono">{att.judge_model}</span>, config sha256 <span className="mono">{att.checksum.slice(0, 16)}…</span>
+            </>
+          ) : (
+            "Unavailable."
+          )}
+        </Row>
+        <Row tone="none" title="Agent key is function-call only">
+          Not checked on this page yet.
+        </Row>
+        </ul>
+      </section>
     </div>
   );
 }
