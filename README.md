@@ -4,7 +4,7 @@
 
 When your AI agent gets tricked, only one compartment floods. Bulkhead screens every message and payout request with a firewall, and keeps the money in a NEAR smart contract that caps every payout, so a fooled agent loses at most one capped payout, never the pot. It is tested in public in **Drain Me**, an arena where anyone can try to talk AI guards into paying out.
 
-Built by Farouk and haikeys for NEAR HACKATHON (Nov 1 to 14, 2026).
+Built by Farouk and haikeys for NEAR HACKATHON.
 
 > **Testnet only.** Everything runs on NEAR testnet with Bitcoin testnet4 coins. No real money is at stake.
 
