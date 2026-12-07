@@ -6,6 +6,7 @@ When your AI agent gets tricked, only one compartment floods. Bulkhead is a fire
 
 | | |
 | --- | --- |
+| Demo site (sample data, no wallet needed) | [bulkheadai.vercel.app](https://bulkheadai.vercel.app) |
 | Live agent (Phala TEE) | [`/health`](https://8d9444ffca5e49147919faf500e93ccecf46f264-8787.dstack-pha1-prod9.phala.network/health) |
 | Vault with the TEE agent | [`vault5.bulkhead-haikeys.testnet`](https://testnet.nearblocks.io/address/vault5.bulkhead-haikeys.testnet) |
 | Every claim, with tx evidence | [`docs/claims.md`](docs/claims.md) |
